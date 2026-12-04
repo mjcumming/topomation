@@ -32,14 +32,14 @@ When developing the UI in the mock harness (`mock-harness.html`):
 
 - No underscores in directory or file names
 - Use hyphens for separation in file/folder names
-- Use YYYY.MM.DD format for document file names
+- Do not keep dated summary or status documents; delete them when the work is done (ADR-HA-101)
 
 ## Key Documentation
 
-| Document                          | Purpose                                |
-| --------------------------------- | -------------------------------------- |
-| `docs/mock-component-strategy.md` | How to mock HA components in harness   |
-| `docs/frontend-dev-workflow.md`   | Development workflow with mock harness |
-| `docs/frontend-patterns.md`       | Lit patterns, performance, drag-drop   |
-| `docs/ui-design.md`               | UI specification and interaction flows |
-| `docs/workflow-analysis.md`       | Epic and workflow for UI development   |
+| Document                                                | Purpose                                |
+| ------------------------------------------------------- | -------------------------------------- |
+| `docs/frontend-dev-workflow.md`                         | Development workflow with mock harness |
+| `docs/automation-ui-guide.md`                           | Current automation workspace UX        |
+| `docs/history/2026.02.24-mock-component-strategy.md`    | How to mock HA components in harness   |
+| `docs/history/2026.02.24-frontend-patterns.md`          | Lit patterns, performance, drag-drop   |
+| `docs/history/2026.02.24-ui-design.md`                  | Early UI specification (historical)    |
