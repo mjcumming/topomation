@@ -9,7 +9,6 @@ Architecture and policy authority live in `docs/`, not `project/`.
 - `issues/`: issue-level implementation tasks and acceptance criteria
 - `agent/`: workflow protocols for implementation and review
 - `roadmap.md`: strategic release direction only
-- `history/`: archived legacy planning/framework docs
 
 ## Operating Rules
 
@@ -17,7 +16,7 @@ Architecture and policy authority live in `docs/`, not `project/`.
 2. Keep issue files as the source of truth for implementation-level scope and acceptance criteria.
 3. Keep `docs/work-tracking.md` as the source of truth for current sprint execution status.
 4. Keep `project/roadmap.md` strategic; avoid detailed task or percent-complete duplication.
-5. Archive obsolete planning docs to `project/history/` instead of deleting context.
+5. Delete obsolete planning docs. Git history keeps them (ADR-HA-101).
 
 ## Minimal Workflow
 
@@ -25,7 +24,7 @@ Architecture and policy authority live in `docs/`, not `project/`.
 2. Confirm dependencies and constraints from epics and only the relevant ADRs.
 3. Implement and validate changes.
 4. Update issue status and `docs/work-tracking.md` if sprint status changed.
-5. Archive transient planning docs when no longer active.
+5. Delete transient planning docs when no longer active.
 
 ## References
 
