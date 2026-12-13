@@ -43,6 +43,7 @@ If a file is not listed as active below, treat it as reference-only.
 | File | Purpose | Status |
 | --- | --- | --- |
 | `docs/dusk-dawn-lighting-ui-spec.md` | Historical lighting-model exploration from the pre-HA-canonical Lighting phase | Historical (Reference) |
+| `docs/history/` | Five early-2026 frontend design notes still cited from frontend code and tests. No new files go here (ADR-HA-101) | Historical (Reference) |
 
 ## Project Docs Scope (`/project`)
 
@@ -51,7 +52,6 @@ Use `/project` for execution artifacts only:
 - `project/epics/`: feature-level planning and sequencing
 - `project/issues/`: issue-level work items and acceptance criteria
 - `project/roadmap.md`: strategic milestones and release direction
-- `project/history/`: archived legacy planning/framework docs
 
 Do not use `/project` files as architecture or contract policy sources.
 
@@ -100,16 +100,16 @@ docs when live HA validation is still pending.
 
 | Doc Type | Canonical Location | Owner | Update Trigger | Archive Rule |
 | --- | --- | --- | --- | --- |
-| Architecture / contracts | `docs/*.md` | Maintainers | Behavior, API, contract, or design changes | Never auto-archive; version via ADR/history notes |
-| Sprint execution status | `docs/work-tracking.md` | Current sprint owner | At sprint start/end and meaningful status changes | Keep current + previous sprint summary; archive older sections |
+| Architecture / contracts | `docs/*.md` | Maintainers | Behavior, API, contract, or design changes | Never auto-archive; record decision changes in an ADR |
+| Sprint execution status | `docs/work-tracking.md` | Current sprint owner | At sprint start/end and meaningful status changes | Keep current + previous sprint summary; delete older sections |
 | Strategic roadmap | `project/roadmap.md` | Project owner | Milestone or release-direction changes | Keep strategic only; no detailed task logs |
-| Task planning and results | `project/issues/*.md` | Assignee | As issue progress changes | Close in-place; move only obsolete legacy items |
-| Time-boxed plans / retros | `docs/history/*.md`, `project/history/*.md` | Author | At completion of transient effort | Archive after completion |
+| Task planning and results | `project/issues/*.md` | Assignee | As issue progress changes | Close in-place; delete obsolete legacy items |
+| Time-boxed plans / retros | Not kept in the repo | Author | At completion of transient effort | Delete when done; git history keeps them (ADR-HA-101) |
 
 ## Maintenance Rules
 
 1. Any policy or contract change must update active docs in the same PR.
-2. Transient plans/checklists move to `docs/history/` or `project/history/` when complete.
+2. Delete transient plans, checklists and completion summaries when the work is done. Git history keeps them; do not archive them in the repo (ADR-HA-101).
 3. Keep one source per concern: architecture in `docs`, strategy in `project/roadmap.md`, execution in `docs/work-tracking.md`, tasks in `project/issues/`.
 4. Run `scripts/check-docs-consistency.sh` before merge for sync/contract changes.
 5. If a recurring environment/workflow prerequisite is discovered during a fix, automate it where possible and document it in active docs in the same change.

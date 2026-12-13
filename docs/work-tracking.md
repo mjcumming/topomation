@@ -103,8 +103,8 @@ the automation UX live gate only on the exact current main branch state.
 
 ## Archive Policy
 
-Historical, phase-by-phase, and long-form status logs are archived.
-See `docs/history/` for older implementation narratives.
+Older phase-by-phase and long-form status logs are deleted, not archived.
+Git history keeps them (ADR-HA-101).
 
 ### 2026-11-01 — HACS English translation fallback
 

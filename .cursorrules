@@ -84,7 +84,7 @@ Maintain a clean separation of concerns for documentation:
 
 1.  **`project/`**: Agentic Framework for AI planning (Roadmap, Epics, Issues).
 2.  **`docs/`**: Permanent technical reference (Architecture, Sync Contract, Coding Standards).
-3.  **`docs/history/`**: Chronological archive for past summaries, milestone logs, and snapshots.
+3.  **Git history**: past summaries, milestone logs, and snapshots. Do not keep them as files (ADR-HA-101).
 
 ### Read Core Library Docs First
 
@@ -293,8 +293,8 @@ home-topology-ha/
 10. **Reference existing code, don't duplicate patterns**
 11. **Leverage HA's components and conventions, don't reinvent**
 12. **Frontend: Use ha-form schemas, CSS variables, shouldUpdate filtering**
-13. **Documentation: No underscores in filenames; use hyphens and YYYY.MM.DD prefix for history** [[memory:8853163]]
-14. **Artifact Management: Archive transient summaries to `docs/history/`; don't clutter root**
+13. **Documentation: No underscores in filenames; use hyphens** [[memory:8853163]]
+14. **Artifact Management: Delete transient summaries when the work is done; don't clutter root or `docs/`**
 
 ---
 
@@ -303,8 +303,7 @@ home-topology-ha/
 To maintain a high-signal workspace, follow these document management rules:
 
 - **No Root Summaries**: Never create completion summaries or status reports in the project root.
-- **Archive by Default**: Move milestone completion logs, phase summaries, and transient reports to `docs/history/` immediately after the task is finished.
-- **Naming Standard**: Use `YYYY.MM.DD-description.md` for historical artifacts.
+- **Delete When Done**: Do not keep milestone completion logs, phase summaries, or transient reports. `CHANGELOG.md`, the ADRs, and `docs/work-tracking.md` hold what matters; git history keeps the rest (ADR-HA-101).
 - **Consolidate Status**: Use `docs/work-tracking.md` as the single source of truth for daily progress. Avoid creating separate "status" files.
 - **Hyphens Only**: Never use underscores in file or directory names. Use hyphens for readability.
 

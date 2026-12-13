@@ -35,15 +35,17 @@ require_file "docs/index.md" "Docs index exists"
 require_file "docs/work-tracking.md" "Work tracking doc exists"
 require_file "project/README.md" "Project execution framework exists"
 require_file "project/roadmap.md" "Strategic roadmap exists"
-require_file "project/history/README.md" "Project history README exists"
 
-# Legacy planning/framework docs should remain archived, not restored to project/ root.
+# Finished plans and summaries are deleted, not archived (ADR-HA-101).
+forbid_file "project/history" "No project history archive"
+
+# Legacy planning/framework docs were deleted; keep them out of project/ root.
 forbid_file "project/QUICK-START.md" "Legacy quick-start not at project root"
 forbid_file "project/FRAMEWORK-OVERVIEW.md" "Legacy framework overview not at project root"
 forbid_file "project/UI-TESTING-PLAN.md" "Legacy UI testing plan not at project root"
 forbid_file "project/BASIC-LOCATION-MANAGER-PLAN.md" "Legacy location manager plan not at project root"
 
-# Stale execution artifacts should stay in archive paths.
+# Stale execution artifacts were deleted; keep them out of active epics and issues.
 forbid_file "project/epics/epic-004-ui-integration-testing.md" "Stale EPIC-004 kept out of active epics"
 forbid_file "project/epics/epic-005-basic-location-manager.md" "Stale EPIC-005 kept out of active epics"
 forbid_file "project/issues/issue-030-ui-real-backend-testing.md" "Stale ISSUE-030 kept out of active issues"

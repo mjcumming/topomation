@@ -21,6 +21,17 @@
 
 ## Active Decisions
 
+### ADR-HA-101: Delete Finished Plans and Summaries Instead of Archiving Them (2026-12-03)
+
+**Status**: APPROVED
+**Full ADR**: [docs/adr/ADR-HA-101-delete-finished-plans-and-summaries.md](adr/ADR-HA-101-delete-finished-plans-and-summaries.md)
+
+**Decision summary**: Completion summaries, finished plans and status snapshots
+are deleted when the work is done; git history keeps them. `project/history/`
+and the unreferenced `docs/history/` files are removed. Five `docs/history/`
+files stay because frontend code and tests cite them. Partially supersedes
+ADR-HA-016 (its item 3).
+
 ### ADR-HA-100: HACS Review Boundaries (2026-11-05)
 
 **Status**: APPROVED
@@ -672,6 +683,8 @@ Standardize the wrapper contract:
 ### ADR-HA-016: Archive Legacy Root Status Docs (2026-02-23)
 
 **Status**: ✅ APPROVED
+**Lifecycle**: Partially superseded by ADR-HA-101. Item 3 no longer holds:
+time-boxed implementation notes are deleted when done, not kept in `docs/history/`.
 
 **Context**:
 Root-level status snapshots (`BIDIRECTIONAL-SYNC-COMPLETE.md`,
