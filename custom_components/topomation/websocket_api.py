@@ -77,6 +77,19 @@ _ACTION_TRIGGER_TYPES = frozenset({"on_occupied", "on_vacant", "on_dark", "on_br
 _ACTION_AMBIENT_CONDITIONS = frozenset({"any", "dark", "bright"})
 
 
+def _schedule_managed_rule_rebuild(
+    hass: HomeAssistant,
+    kernel: dict[str, Any],
+    location_id: str,
+) -> None:
+    """Rewrite managed rules that embed the ambient config that just changed."""
+    managed_action_rules = kernel.get("managed_action_rules")
+    if managed_action_rules is not None:
+        hass.async_create_task(
+            managed_action_rules.async_rebuild_stale_rules(location_id=location_id)
+        )
+
+
 def _fire_topomation_updated(
     hass: HomeAssistant,
     kernel: dict[str, Any],
@@ -2142,6 +2155,8 @@ def handle_locations_set_module_config(
         schedule_persist = kernel.get("schedule_persist")
         if callable(schedule_persist):
             schedule_persist("locations/set_module_config")
+        if module_id == "ambient":
+            _schedule_managed_rule_rebuild(hass, kernel, location_id)
 
         _fire_topomation_updated(
             hass,
@@ -2702,6 +2717,7 @@ def handle_ambient_set_sensor(
         schedule_persist = kernel.get("schedule_persist")
         if callable(schedule_persist):
             schedule_persist("ambient/set_sensor")
+        _schedule_managed_rule_rebuild(hass, kernel, location_id)
 
         _fire_topomation_updated(
             hass,

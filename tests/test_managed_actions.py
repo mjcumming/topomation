@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from unittest.mock import AsyncMock
 from types import SimpleNamespace
 from typing import cast
 
@@ -1198,6 +1199,36 @@ async def test_rebuild_stale_rules_min_version_forces_rebuild(
     summary = await manager.async_rebuild_stale_rules(min_version=_AUTOMATION_METADATA_VERSION)
     assert summary == {"checked": 1, "rebuilt": 1, "failed": 0}
     assert [c.automation_id for c in written] == ["topomation_kitchen_old"]
+
+
+@pytest.mark.asyncio
+async def test_rebuild_stale_rules_can_be_limited_to_a_location_tree(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """location_id covers the location and its descendants, not its parent or siblings."""
+    locations = {
+        name: SimpleNamespace(id=name) for name in ("home", "grounds", "deck", "steps", "kitchen")
+    }
+    parents = {"grounds": "home", "deck": "grounds", "steps": "deck", "kitchen": "home"}
+
+    def _ancestors_of(location_id: str) -> list[SimpleNamespace]:
+        result = []
+        while location_id in parents:
+            location_id = parents[location_id]
+            result.append(locations[location_id])
+        return result
+
+    loc_mgr = SimpleNamespace(
+        all_locations=lambda: list(locations.values()), ancestors_of=_ancestors_of
+    )
+    manager = TopomationManagedActions(hass, loc_mgr)
+    list_rules = AsyncMock(return_value=[])
+    monkeypatch.setattr(manager, "async_list_rules", list_rules)
+
+    await manager.async_rebuild_stale_rules(location_id="grounds")
+
+    assert [c.args[0] for c in list_rules.await_args_list] == ["grounds", "deck", "steps"]
 
 
 def test_managed_rule_area_resolution_uses_direct_room_area(

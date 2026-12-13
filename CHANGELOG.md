@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ambient thresholds**: saving a location's dark/bright thresholds or lux
+  sensor now updates the managed automations already built from them, including
+  those of child locations that inherit the sensor. Before, they kept the old
+  values until the rule was saved again or Topomation reloaded.
+
 ## [0.3.35] - 2026-11-05
 
 ### Fixed

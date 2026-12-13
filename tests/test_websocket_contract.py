@@ -1919,6 +1919,46 @@ async def test_set_module_config_rejects_floor_occupancy_sources(hass: HomeAssis
 
 
 @pytest.mark.asyncio
+async def test_ambient_config_save_rebuilds_managed_rules(hass: HomeAssistant) -> None:
+    """Managed rules embed lux thresholds, so saving ambient config rewrites them."""
+    entry = MockConfigEntry(domain=DOMAIN, data={}, entry_id="test_entry")
+    entry.add_to_hass(hass)
+    with patch("custom_components.topomation.async_register_panel", AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    kernel = hass.data[DOMAIN][entry.entry_id]
+    loc_mgr = kernel["location_manager"]
+    loc_mgr.create_location(id="area_deck", name="Deck", parent_id=None)
+    rebuild = AsyncMock()
+    kernel["managed_action_rules"].async_rebuild_stale_rules = rebuild
+
+    def _save(module_id: str, config: dict) -> None:
+        connection = _fake_connection()
+        handle_locations_set_module_config(
+            hass,
+            connection,
+            {
+                "id": 1,
+                "type": WS_TYPE_LOCATIONS_SET_MODULE_CONFIG,
+                "location_id": "area_deck",
+                "module_id": module_id,
+                "config": config,
+                "entry_id": entry.entry_id,
+            },
+        )
+        connection.send_error.assert_not_called()
+
+    _save("occupancy", {"enabled": True})
+    await hass.async_block_till_done()
+    rebuild.assert_not_awaited()
+
+    _save("ambient", {"dark_threshold": 500, "bright_threshold": 700})
+    await hass.async_block_till_done()
+    rebuild.assert_awaited_once_with(location_id="area_deck")
+
+
+@pytest.mark.asyncio
 async def test_set_module_config_rejects_manual_shadow_metadata_writes(hass: HomeAssistant) -> None:
     """Managed shadow metadata is integration-owned and cannot be set via WS."""
     entry = MockConfigEntry(domain=DOMAIN, data={}, entry_id="test_entry")

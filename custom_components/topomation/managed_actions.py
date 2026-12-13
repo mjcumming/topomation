@@ -212,6 +212,7 @@ class TopomationManagedActions:
         self.hass = hass
         self._loc_mgr = loc_mgr
         self._token_lock = asyncio.Lock()
+        self._rebuild_lock = asyncio.Lock()
         self._recent_rule_snapshots: dict[str, _RecentRuleSnapshot] = {}
 
     async def _ensure_automation_api_token(self) -> str:
@@ -1124,6 +1125,25 @@ class TopomationManagedActions:
         self,
         *,
         min_version: int = 0,
+        location_id: str | None = None,
+    ) -> dict[str, int]:
+        """Rebuild drifted rules, one run at a time.
+
+        ``location_id`` limits the run to that location and its descendants, which
+        can inherit its lux sensor. Runs are serialized because an automation is
+        briefly missing from Home Assistant while its config is rewritten, and a
+        concurrent run would skip it.
+        """
+        async with self._rebuild_lock:
+            return await self._async_rebuild_stale_rules(
+                min_version=min_version, location_id=location_id
+            )
+
+    async def _async_rebuild_stale_rules(
+        self,
+        *,
+        min_version: int,
+        location_id: str | None,
     ) -> dict[str, int]:
         """Rewrite managed rules whose generated YAML has drifted from current codegen.
 
@@ -1149,16 +1169,18 @@ class TopomationManagedActions:
             return {"checked": 0, "rebuilt": 0, "failed": 0}
 
         for location in locations:
-            location_id = str(getattr(location, "id", "") or "").strip()
-            if not location_id:
+            current_id = str(getattr(location, "id", "") or "").strip()
+            if not current_id:
+                continue
+            if location_id is not None and not self._is_in_location_tree(current_id, location_id):
                 continue
             try:
-                rules = await self.async_list_rules(location_id)
+                rules = await self.async_list_rules(current_id)
             except Exception:
                 failed += 1
                 _LOGGER.warning(
                     "Failed to list managed rules during rebuild for location %s",
-                    location_id,
+                    current_id,
                     exc_info=True,
                 )
                 continue
@@ -1184,7 +1206,7 @@ class TopomationManagedActions:
                     _LOGGER.warning(
                         "Failed to rebuild managed rule %s for location %s",
                         rule.get("id"),
-                        location_id,
+                        current_id,
                         exc_info=True,
                     )
 
@@ -1197,6 +1219,12 @@ class TopomationManagedActions:
                 min_version,
             )
         return {"checked": checked, "rebuilt": rebuilt, "failed": failed}
+
+    def _is_in_location_tree(self, location_id: str, root_id: str) -> bool:
+        """Return whether a location is ``root_id`` or one of its descendants."""
+        return location_id == root_id or any(
+            ancestor.id == root_id for ancestor in self._loc_mgr.ancestors_of(location_id)
+        )
 
     @staticmethod
     def _rebuild_compose_kwargs(location: Any, rule: Mapping[str, Any]) -> dict[str, Any]:

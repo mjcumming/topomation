@@ -505,6 +505,10 @@ Additional save points:
 - Topomation ambient defaults are `dark_threshold: 800` and
   `bright_threshold: 1200`; existing explicit threshold values are preserved
   as authored.
+- Saving a location's ambient config must rewrite the managed automations that
+  embed it, for that location and its descendants, without a rule re-save or an
+  integration reload. Rules whose generated output is unchanged are not rewritten,
+  and disabled rules stay disabled.
 
 ## C-016 Re-entrant Occupancy Callback Safety Contract
 
