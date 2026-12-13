@@ -36,6 +36,27 @@ Before release or live-validation claims, record:
 
 ## 3. Touched Workflow Inventory
 
+### 2026-12-13 - v0.3.36 managed-rule rebuild on ambient save
+
+1. Commit under test: `3e9cbfb`.
+2. Frontend bundle rebuilt from that commit: no; no frontend source changed.
+3. Touched workflows: saving a location's `ambient` config or lux sensor now
+   rebuilds the managed rules for that location and its descendants.
+4. Commands and results (2026-12-13):
+   - `make test-release-live`: **NOT RUN**. No development Home Assistant was
+     available, so v0.3.36 was released without the pre-release live gate.
+   - Backend pytest: 392 passed / 22 skipped / 14 "Lingering timer" teardown
+     errors. The same 14 errors occur without the change. Release CI passed.
+   - Post-release check on the production system after install and restart:
+     **PASS** for `locations/set_module_config`. Changing one location from
+     500 / 700 to 510 / 710 rewrote its dark and bright rules in about 3 s, and
+     restoring the values rewrote them back in about 2 s. Both rules stayed
+     enabled. The calls were made over the websocket from a signed-in browser,
+     not by clicking Save in the panel.
+   - Not live-tested: `ambient/set_sensor`, rebuilding a descendant location,
+     and the panel's Save button.
+5. Environment: production Home Assistant 2026.12.2.
+
 ### 2026-11-05 - v0.3.35 HACS review boundary gate
 
 1. Commit under test: `6512b6ebca1ca76ea86487ca9f4080c115d6002f`;
